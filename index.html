@@ -1,0 +1,235 @@
+
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>專業級 BMI 健康中心</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap');
+        
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: #f0f4f8;
+            color: #1a202c;
+        }
+
+        .main-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .card-shadow {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .meter-bg {
+            background: linear-gradient(to right, #60a5fa, #4ade80, #facc15, #f87171);
+            height: 12px;
+            border-radius: 6px;
+            position: relative;
+        }
+
+        .meter-indicator {
+            position: absolute;
+            top: -8px;
+            width: 20px;
+            height: 28px;
+            background: white;
+            border: 3px solid #1a202c;
+            border-radius: 4px;
+            transition: left 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .animate-pop {
+            animation: pop 0.4s ease-out;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 sm:p-8">
+
+    <div class="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-2 bg-white rounded-3xl overflow-hidden card-shadow">
+        
+        <!-- 左側：輸入區 -->
+        <div class="p-8 lg:p-12">
+            <div class="flex items-center space-x-2 mb-6">
+                <div class="w-8 h-8 main-gradient rounded-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                </div>
+                <h1 class="text-2xl font-black text-gray-800 tracking-tight">健康測量站</h1>
+            </div>
+
+            <div class="space-y-6">
+                <!-- 性別選擇 -->
+                <div>
+                    <label class="block text-sm font-bold text-gray-500 mb-3">您的性別</label>
+                    <div class="flex space-x-4">
+                        <button onclick="setGender('male')" id="btn-male" class="flex-1 py-3 rounded-xl border-2 border-blue-500 bg-blue-50 text-blue-700 font-bold transition-all">男性</button>
+                        <button onclick="setGender('female')" id="btn-female" class="flex-1 py-3 rounded-xl border-2 border-gray-100 text-gray-400 font-bold hover:border-pink-200 transition-all">女性</button>
+                    </div>
+                </div>
+
+                <!-- 身高 -->
+                <div class="relative">
+                    <label class="block text-sm font-bold text-gray-500 mb-1">身高 (cm)</label>
+                    <input type="number" id="height" placeholder="請輸入身高" class="w-full text-xl font-medium px-4 py-4 bg-gray-50 rounded-2xl border-none focus:ring-4 focus:ring-blue-100 transition-all outline-none">
+                    <span class="absolute right-4 bottom-4 text-gray-400 font-bold">CM</span>
+                </div>
+
+                <!-- 體重 -->
+                <div class="relative">
+                    <label class="block text-sm font-bold text-gray-500 mb-1">體重 (kg)</label>
+                    <input type="number" id="weight" placeholder="請輸入體重" class="w-full text-xl font-medium px-4 py-4 bg-gray-50 rounded-2xl border-none focus:ring-4 focus:ring-blue-100 transition-all outline-none">
+                    <span class="absolute right-4 bottom-4 text-gray-400 font-bold">KG</span>
+                </div>
+
+                <button onclick="processBMI()" class="w-full main-gradient text-white text-lg font-bold py-5 rounded-2xl shadow-xl hover:opacity-90 transform active:scale-[0.98] transition-all">
+                    開始計算
+                </button>
+            </div>
+        </div>
+
+        <!-- 右側：結果顯示區 -->
+        <div id="results-panel" class="bg-gray-50 p-8 lg:p-12 flex flex-col justify-center border-l border-gray-100">
+            <div id="empty-state" class="text-center py-12">
+                <div class="w-24 h-24 bg-gray-100 rounded-full mx-auto mb-6 flex items-center justify-center">
+                    <svg class="w-12 h-12 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <h2 class="text-xl font-bold text-gray-400">請輸入數據以獲取分析結果</h2>
+            </div>
+
+            <div id="result-content" class="hidden animate-pop">
+                <div class="text-center mb-8">
+                    <span id="res-badge" class="px-4 py-1 rounded-full text-xs font-black uppercase tracking-widest mb-4 inline-block">健康分析報告</span>
+                    <h2 id="res-status" class="text-4xl font-black text-gray-800 mb-2">正常體位</h2>
+                    <p class="text-gray-500 font-medium">您的 BMI 指數為</p>
+                    <div id="res-bmi" class="text-7xl font-black text-gray-900 my-4">22.5</div>
+                </div>
+
+                <!-- 視覺指針 -->
+                <div class="mb-10">
+                    <div class="flex justify-between text-xs font-bold text-gray-400 mb-2 px-1">
+                        <span>過輕</span>
+                        <span>正常</span>
+                        <span>過重</span>
+                        <span>肥胖</span>
+                    </div>
+                    <div class="meter-bg">
+                        <div id="indicator" class="meter-indicator" style="left: 50%;"></div>
+                    </div>
+                </div>
+
+                <!-- 健康標籤與建議 -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                    <div class="flex items-start space-x-4">
+                        <div id="advice-icon" class="w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center bg-green-100 text-green-600">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-800 mb-1">健康建議</h4>
+                            <p id="res-advice" class="text-sm text-gray-600 leading-relaxed font-medium">目前的數值非常理想！請繼續保持均衡飲食與運動習慣。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentGender = 'male';
+
+        function setGender(gender) {
+            currentGender = gender;
+            const maleBtn = document.getElementById('btn-male');
+            const femaleBtn = document.getElementById('btn-female');
+            
+            if (gender === 'male') {
+                maleBtn.className = "flex-1 py-3 rounded-xl border-2 border-blue-500 bg-blue-50 text-blue-700 font-bold transition-all";
+                femaleBtn.className = "flex-1 py-3 rounded-xl border-2 border-gray-100 text-gray-400 font-bold hover:border-pink-200 transition-all";
+            } else {
+                femaleBtn.className = "flex-1 py-3 rounded-xl border-2 border-pink-500 bg-pink-50 text-pink-700 font-bold transition-all";
+                maleBtn.className = "flex-1 py-3 rounded-xl border-2 border-gray-100 text-gray-400 font-bold hover:border-blue-200 transition-all";
+            }
+        }
+
+        function processBMI() {
+            const h = parseFloat(document.getElementById('height').value);
+            const w = parseFloat(document.getElementById('weight').value);
+
+            if (!h || !w || h < 50 || w < 20) {
+                alert("請填寫正確的身高與體重數據！");
+                return;
+            }
+
+            const bmi = (w / Math.pow(h/100, 2)).toFixed(1);
+            updateUI(bmi);
+        }
+
+        function updateUI(bmi) {
+            document.getElementById('empty-state').classList.add('hidden');
+            const content = document.getElementById('result-content');
+            content.classList.remove('hidden');
+            
+            const bmiDisplay = document.getElementById('res-bmi');
+            const statusDisplay = document.getElementById('res-status');
+            const badge = document.getElementById('res-badge');
+            const adviceText = document.getElementById('res-advice');
+            const indicator = document.getElementById('indicator');
+            const iconContainer = document.getElementById('advice-icon');
+
+            bmiDisplay.innerText = bmi;
+
+            // 計算指針位置 (15 to 35 為主要顯示區間)
+            let percentage = ((bmi - 15) / (35 - 15)) * 100;
+            percentage = Math.max(0, Math.min(95, percentage));
+            indicator.style.left = `${percentage}%`;
+
+            let status = "";
+            let color = "";
+            let advice = "";
+            let bgClass = "";
+
+            if (bmi < 18.5) {
+                status = "體重過輕";
+                color = "text-blue-500";
+                bgClass = "bg-blue-100 text-blue-600";
+                advice = "體重偏輕，建議均衡攝取營養並搭配肌力訓練來增加肌肉量。";
+                iconContainer.className = "w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center bg-blue-100 text-blue-600";
+            } else if (bmi < 24) {
+                status = "健康體位";
+                color = "text-green-500";
+                bgClass = "bg-green-100 text-green-600";
+                advice = "恭喜！您的 BMI 在理想範圍內，請繼續維持目前的運動與健康飲食。";
+                iconContainer.className = "w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center bg-green-100 text-green-600";
+            } else if (bmi < 27) {
+                status = "體重過重";
+                color = "text-yellow-500";
+                bgClass = "bg-yellow-100 text-yellow-600";
+                advice = "稍微超出了理想範圍。建議減少攝取加工食品，並增加每週的有氧運動時間。";
+                iconContainer.className = "w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center bg-yellow-100 text-yellow-600";
+            } else {
+                status = "肥胖警告";
+                color = "text-red-500";
+                bgClass = "bg-red-100 text-red-600";
+                advice = "目前數值屬於肥胖區間，對心血管健康可能有影響。建議諮詢醫療專業人員並制定減重計畫。";
+                iconContainer.className = "w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center bg-red-100 text-red-600";
+            }
+
+            statusDisplay.innerText = status;
+            statusDisplay.className = `text-4xl font-black mb-2 ${color}`;
+            badge.className = `px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest mb-4 inline-block ${bgClass}`;
+            adviceText.innerText = advice;
+        }
+    </script>
+</body>
+</html>
